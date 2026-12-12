@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Coffee — Artisan Coffee Shop & Secure POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">☕</div>
+        <div>
+          <span class="brand-title">Flow Coffee</span>
+          <span class="brand-sub">Artisan Roastery &amp; Secure POS</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav">
+        <button class="nav-btn active" data-tab="menu">Menu &amp; Pesan</button>
+        <button class="nav-btn" data-tab="orders">Pesanan</button>
+        <button class="nav-btn hidden" id="navManageBtn" data-tab="manage">Manage Item</button>
+        <button class="nav-btn hidden" id="navSecurityBtn" data-tab="security">
+          Keamanan &amp; Backup
+          <span class="nav-badge hidden" id="securityAlertBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="cart-trigger" id="openCartBtn" type="button">
+          <span>🛒 Keranjang</span>
+          <span class="cart-count" id="cartCountBadge">0</span>
+        </button>
+        <button class="auth-btn" id="openAuthBtn" type="button">Masuk</button>
+        <div class="user-pill hidden" id="userPill">
+          <div class="user-meta">
+            <strong id="userDisplayName">-</strong>
+            <span class="role-tag" id="userRoleTag">-</span>
+          </div>
+          <button class="btn-ghost-sm" id="logoutBtn" type="button">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB: MENU & PESAN -->
+    <section class="tab-panel active" id="tab-menu">
+      <div class="hero-card">
+        <div class="hero-ambient" aria-hidden="true">
+          <span class="coffee-orb orb-1"></span>
+          <span class="coffee-orb orb-2"></span>
+          <svg class="hero-steam-svg" viewBox="0 0 120 140" fill="none">
+            <path class="steam-path s1" d="M35 125 C25 98 48 80 35 50 C25 30 42 15 36 5" stroke="rgba(246,205,169,0.28)"
+              stroke-width="4" stroke-linecap="round" />
+            <path class="steam-path s2" d="M62 128 C74 96 48 76 64 46 C74 26 56 14 62 4" stroke="rgba(246,205,169,0.24)"
+              stroke-width="4" stroke-linecap="round" />
+            <path class="steam-path s3" d="M88 122 C78 96 98 76 86 48 C78 30 92 16 88 6" stroke="rgba(246,205,169,0.2)"
+              stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="pill pill-accent">Single Origin Indonesia</span>
+            <span class="pill pill-shield pulse-shield">🛡️ AES-256-GCM &amp; Anomaly Guard Aktif</span>
+          </div>
+          <h1>Seduhan Kopi Spesialti, Kustomisasi Penuh, Transaksi Aman.</h1>
+          <p>
+            Pilih biji kopi Nusantara terbaik, atur level espresso, jenis susu, gula, dan topping sesuai selera Anda.
+            Pembayaran mendukung <strong>E-Wallet (QRIS, GoPay, OVO, DANA, ShopeePay)</strong> maupun
+            <strong>Cash</strong>.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box" style="--stagger:1">
+            <span class="stat-label">Enkripsi Data</span>
+            <strong>AES-256-GCM</strong>
+          </div>
+          <div class="stat-box" style="--stagger:2">
+            <span class="stat-label">Deteksi Anomali</span>
+            <strong>Real-Time Alert</strong>
+          </div>
+          <div class="stat-box" style="--stagger:3">
+            <span class="stat-label">Backup Vault</span>
+            <strong>HMAC Verified</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-toolbar">
+        <div class="search-wrap">
+          <input type="search" id="menuSearchInput"
+            placeholder="Cari kopi, matcha, pastry, atau origin (mis. Gayo, V60)..." />
+        </div>
+        <div class="category-pills" id="categoryFilterBar"></div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- TAB: PESANAN -->
+    <section class="tab-panel" id="tab-orders">
+      <div class="section-head">
+        <div>
+          <h2>Daftar Pesanan &amp; Kasir</h2>
+          <p class="muted">Pantau antrean minuman, metode pembayaran (E-Wallet / Cash), dan cetak struk digital
+            terverifikasi HMAC.</p>
+        </div>
+        <button class="btn-secondary" id="refreshOrdersBtn" type="button">↻ Muat Ulang</button>
+      </div>
+      <div id="ordersList" class="orders-grid"></div>
+    </section>
+
+    <!-- TAB: MANAGE ITEM (ADMIN & MANAGER) -->
+    <section class="tab-panel" id="tab-manage">
+      <div class="section-head">
+        <div>
+          <h2>Manage Item Menu &amp; Stok</h2>
+          <p class="muted">Kelola katalog kopi, harga dasar, stok, dan status kustomisasi. Perubahan drastis dipantau
+            otomatis oleh Anomaly Guard.</p>
+        </div>
+        <button class="btn-primary" id="openNewItemBtn" type="button">+ Tambah Item Baru</button>
+      </div>
+
+      <div class="card table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nama Item</th>
+              <th>Kategori</th>
+              <th>Harga Dasar</th>
+              <th>Stok</th>
+              <th>Custom</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="manageItemsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: KEAMANAN, ANOMALI & BACKUP (ADMIN & MANAGER) -->
+    <section class="tab-panel" id="tab-security">
+      <div class="section-head">
+        <div>
+          <h2>Pusat Keamanan, Deteksi Anomali &amp; Backup Terenkripsi</h2>
+          <p class="muted">Monitoring serangan real-time dengan notifikasi langsung ke <strong>Admin</strong> &amp;
+            <strong>Manager</strong>, audit hash-chain, serta vault backup AES-256-GCM.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn-warning" id="simulateAnomalyBtn" type="button">⚡ Simulasi Uji Anomali</button>
+          <button class="btn-secondary" id="refreshSecurityBtn" type="button">↻ Refresh Console</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="securityKpiGrid"></div>
+
+      <div class="security-columns">
+        <div class="card panel-card">
+          <div class="panel-header">
+            <h3>🚨 Alert Anomali Real-Time (Admin &amp; Manager)</h3>
+            <span class="pill pill-live" id="sseStatusPill"><span class="radar-dot"></span> SSE Standby</span>
+          </div>
+          <div id="alertsFeed" class="alerts-list"></div>
+        </div>
+
+        <div class="card panel-card">
+          <div class="panel-header">
+            <h3>🔐 Vault Backup Terenkripsi (AES-256-GCM)</h3>
+            <button class="btn-primary btn-sm" id="createBackupBtn" type="button">+ Backup Sekarang</button>
+          </div>
+          <p class="muted small">File backup dikompresi, dienkripsi AES-256-GCM, dan ditandatangani HMAC-SHA256. Jika
+            dicuri tanpa master key, data tidak dapat dibaca.</p>
+          <div id="backupList" class="backup-list"></div>
+        </div>
+      </div>
+
+      <div class="security-columns mt-20">
+        <div class="card panel-card">
+          <div class="panel-header">
+            <h3>🧱 IP Diblokir</h3>
+          </div>
+          <form id="blockIpForm" class="inline-form">
+            <input type="text" id="blockIpInput" placeholder="Contoh: 203.0.113.55" required />
+            <input type="text" id="blockReasonInput" placeholder="Alasan pemblokiran" required />
+            <button class="btn-danger btn-sm" type="submit">Blokir IP</button>
+          </form>
+          <div id="blockedIpsList" class="mt-12"></div>
+        </div>
+
+        <div class="card panel-card">
+          <div class="panel-header">
+            <h3>⛓️ Audit Log Hash-Chain</h3>
+            <span class="pill" id="auditChainStatusPill">Checking...</span>
+          </div>
+          <div id="auditLogList" class="audit-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CUSTOM ITEM -->
+  <div class="modal-backdrop hidden" id="customModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="pill pill-accent" id="customModalCategory">Espresso</span>
+          <h3 id="customModalTitle">Custom Item</h3>
+        </div>
+        <button class="icon-close" data-close="customModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="customModalBody"></div>
+      <div class="modal-footer custom-footer">
+        <div class="qty-stepper">
+          <button type="button" id="customQtyMinus">−</button>
+          <span id="customQtyVal">1</span>
+          <button type="button" id="customQtyPlus">+</button>
+        </div>
+        <div class="custom-price-box">
+          <span>Total Item</span>
+          <strong id="customTotalPrice">Rp 0</strong>
+        </div>
+        <button class="btn-primary" id="addCustomToCartBtn" type="button">Masukkan Keranjang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: KERANJANG & CHECKOUT -->
+  <aside class="drawer-backdrop hidden" id="cartDrawer">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <h3>🛒 Keranjang Belanja</h3>
+        <button class="icon-close" data-close="cartDrawer" type="button">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div id="cartItemsContainer"></div>
+
+        <div class="checkout-box hidden" id="checkoutSection">
+          <div class="totals-summary">
+            <div class="row"><span>Subtotal</span><strong id="cartSubtotal">Rp 0</strong></div>
+            <div class="row"><span>PPN (11%)</span><strong id="cartTax">Rp 0</strong></div>
+            <div class="row grand"><span>Total Bayar</span><strong id="cartGrandTotal">Rp 0</strong></div>
+          </div>
+
+          <div class="form-grid mt-12">
+            <label>
+              Nama Pemesan
+              <input type="text" id="checkoutCustomerName" placeholder="Nama Anda" required />
+            </label>
+            <label>
+              Tipe Pesanan
+              <select id="checkoutOrderType">
+                <option value="Dine-In">Dine-In (Makan di Tempat)</option>
+                <option value="Takeaway">Takeaway (Bawa Pulang)</option>
+                <option value="Delivery">Delivery (Kurir)</option>
+              </select>
+            </label>
+          </div>
+          <label class="mt-8">
+            Nomor Meja / Alamat / Catatan
+            <input type="text" id="checkoutTableNote" placeholder="Contoh: Meja 04 atau Tanpa sedotan plastik" />
+          </label>
+
+          <div class="payment-tabs mt-12">
+            <button type="button" class="pay-tab active" data-pay="e-wallet">📱 E-Wallet / QRIS</button>
+            <button type="button" class="pay-tab" data-pay="cash">💵 Cash (Tunai)</button>
+          </div>
+
+          <div id="payEwalletPanel" class="pay-panel">
+            <label>
+              Pilih Provider E-Wallet
+              <div class="ewallet-grid" id="ewalletProviderGrid"></div>
+            </label>
+            <label class="mt-8">
+              Nomor HP / ID Akun E-Wallet
+              <input type="text" id="ewalletAccountInput" placeholder="0812xxxxxxxx" value="081234567890" />
+            </label>
+            <div class="qris-preview">
+              <div class="qris-box" id="qrisSvgBox"></div>
+              <div>
+                <strong id="qrisSelectedLabel">QRIS Dynamic Secure</strong>
+                <p class="muted small">ID pembayaran dienkripsi AES-256-GCM sebelum disimpan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="payCashPanel" class="pay-panel hidden">
+            <label>Nominal Uang Tunai Diterima (Rp)</label>
+            <div class="quick-cash-row" id="quickCashButtons"></div>
+            <input type="number" id="cashReceivedInput" min="0" step="1000" placeholder="Masukkan nominal tunai" />
+            <div class="cash-change-box" id="cashChangeBox">
+              <span>Kembalian:</span>
+              <strong id="cashChangeDisplay">Rp 0</strong>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-full mt-12" id="submitCheckoutBtn" type="button">
+            Proses Pembayaran Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL: RECEIPT -->
+  <div class="modal-backdrop hidden" id="receiptModal">
+    <div class="modal-dialog receipt-dialog">
+      <div class="modal-header">
+        <h3>🧾 Struk Pembayaran Terverifikasi</h3>
+        <button class="icon-close" data-close="receiptModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="printReceiptBtn" type="button">🖨️ Cetak Struk</button>
+        <button class="btn-primary" data-close="receiptModal" type="button">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE ITEM FORM -->
+  <div class="modal-backdrop hidden" id="itemFormModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="itemFormTitle">Tambah Item Baru</h3>
+        <button class="icon-close" data-close="itemFormModal" type="button">✕</button>
+      </div>
+      <form id="itemForm" class="modal-body">
+        <input type="hidden" id="itemFormId" />
+        <div class="form-grid">
+          <label>SKU <input type="text" id="itemSku" placeholder="KS-ESP-09" required /></label>
+          <label>Nama Item <input type="text" id="itemName" placeholder="Kopi Susu Gula Aren" required /></label>
+        </div>
+        <div class="form-grid mt-8">
+          <label>
+            Kategori
+            <select id="itemCategory">
+              <option>Espresso &amp; Latte</option>
+              <option>Manual Brew</option>
+              <option>Signature Cold</option>
+              <option>Non-Coffee &amp; Matcha</option>
+              <option>Artisan Pastry</option>
+            </select>
+          </label>
+          <label>
+            Preset Visual
+            <select id="itemImageKey">
+              <option value="aren-latte">Latte Glass</option>
+              <option value="flat-white">Ceramic Cup</option>
+              <option value="v60-pour">V60 Pour Over</option>
+              <option value="cold-brew">Cold Brew Bottle</option>
+              <option value="matcha-latte">Matcha Bowl/Glass</option>
+              <option value="croissant">Croissant Pastry</option>
+              <option value="cheesecake">Basque Cake</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid mt-8">
+          <label>Origin / Sumber <input type="text" id="itemOrigin" value="Aceh Gayo" /></label>
+          <label>Roast / Catatan <input type="text" id="itemRoast" value="Medium Roast" /></label>
+        </div>
+        <div class="form-grid mt-8">
+          <label>Harga Dasar (Rp) <input type="number" id="itemPrice" min="1000" step="500" required /></label>
+          <label>Stok <input type="number" id="itemStock" min="0" step="1" required /></label>
+        </div>
+        <label class="mt-8">
+          Deskripsi
+          <textarea id="itemDescription" rows="2" required></textarea>
+        </label>
+        <div class="checkbox-row mt-8">
+          <label class="check-inline"><input type="checkbox" id="itemCustomizable" checked /> Izinkan Custom
+            Item</label>
+          <label class="check-inline"><input type="checkbox" id="itemIsActive" checked /> Aktif di Menu</label>
+        </div>
+        <div class="modal-footer px-0">
+          <button class="btn-secondary" data-close="itemFormModal" type="button">Batal</button>
+          <button class="btn-primary" type="submit">Simpan Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AUTH -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>🔐 Masuk / Daftar Akun Kopi Sentra</h3>
+        <button class="icon-close" data-close="authModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="payment-tabs">
+          <button type="button" class="auth-tab active" data-auth="login">Masuk</button>
+          <button type="button" class="auth-tab" data-auth="register">Daftar Pelanggan</button>
+        </div>
+
+        <form id="loginForm" class="mt-12">
+          <label>Username <input type="text" id="loginUsername" required autocomplete="username" /></label>
+          <label class="mt-8">Password <input type="password" id="loginPassword" required
+              autocomplete="current-password" /></label>
+          <button class="btn-primary btn-full mt-12" type="submit">Masuk Aman</button>
+
+          <div class="demo-accounts mt-12">
+            <span class="small muted">Quick Login Demo Peran:</span>
+            <div class="demo-btns">
+              <button type="button" class="btn-chip" data-demo="admin">Admin</button>
+              <button type="button" class="btn-chip" data-demo="manager">Manager</button>
+              <button type="button" class="btn-chip" data-demo="kasir">Kasir</button>
+              <button type="button" class="btn-chip" data-demo="pelanggan">Pelanggan</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="registerForm" class="mt-12 hidden">
+          <label>Username <input type="text" id="regUsername" placeholder="mis. budi_kopi" required /></label>
+          <label class="mt-8">Nama Lengkap <input type="text" id="regFullName" required /></label>
+          <div class="form-grid mt-8">
+            <label>Email (Terenkripsi) <input type="email" id="regEmail" /></label>
+            <label>No. HP (Terenkripsi) <input type="text" id="regPhone" /></label>
+          </div>
+          <label class="mt-8">Password (min 8 karakter) <input type="password" id="regPassword" required /></label>
+          <button class="btn-primary btn-full mt-12" type="submit">Daftar Akun</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFETTI & FLYING CART LAYER -->
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- TOAST STACK -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

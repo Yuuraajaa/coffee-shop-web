@@ -1,0 +1,13 @@
+{
+  "name": "Flow-Coffee",
+  "version": "1.0.0",
+  "description": "Flow Coffee — Artisan Coffee Shop POS & Storefront with Layered Security, Encrypted Backups, Real-Time Anomaly Alerts, and Rich UI Animations",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
