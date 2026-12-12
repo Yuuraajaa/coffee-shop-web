@@ -629,7 +629,7 @@ function showReceiptModal(order) {
 
   body.innerHTML = `
     <div style="text-align:center;margin-bottom:12px">
-      <strong style="font-size:1.1rem">KOPI SENTRA ROASTERY</strong>
+      <strong style="font-size:1.1rem">Flow Coffe ID</strong>
       <div class="small muted">Kode Order: ${escapeHtml(order.order_code)} • ${escapeHtml(new Date(order.created_at).toLocaleString('id-ID'))}</div>
       <div class="small">Pemesan: <strong>${escapeHtml(order.customer_name)}</strong> (${escapeHtml(order.order_type)})</div>
     </div>
