@@ -1309,10 +1309,10 @@ function createAppServer() {
   return server;
 }
 
-function startServer(port = Number(process.env.PORT || 3000)) {
+function startServer(port = Number(process.env.PORT || 3000), host = process.env.HOST || '0.0.0.0') {
   const server = createAppServer();
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`Kopi Sentra server running at http://127.0.0.1:${server.address().port}`);
+  server.listen(port, host, () => {
+    console.log(`Kopi Sentra server running at http://${host}:${server.address().port}`);
   });
   return server;
 }
